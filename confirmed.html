@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conta confirmada — LifeSimul</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#080808;
+    font-family:'DM Sans', sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .container {
+    width:100%;
+    max-width:480px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  /* Logo */
+  .logo {
+    font-family:'Syne', sans-serif;
+    font-size:32px;
+    font-weight:900;
+    color:#b8ff57;
+    letter-spacing:-1px;
+    margin-bottom:40px;
+    opacity:0;
+    animation: fadeUp 0.5s ease 0.1s forwards;
+  }
+
+  /* Card */
+  .card {
+    width:100%;
+    background:#111111;
+    border:1px solid #242424;
+    border-radius:24px;
+    overflow:hidden;
+    opacity:0;
+    animation: fadeUp 0.5s ease 0.2s forwards;
+  }
+
+  .card-top-bar {
+    height:4px;
+    background:linear-gradient(90deg, #b8ff57, #57e8ff);
+  }
+
+  .card-body {
+    padding:40px 32px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  /* Ícone animado */
+  .icon-wrap {
+    position:relative;
+    width:100px;
+    height:100px;
+    margin-bottom:28px;
+  }
+  .icon-ring {
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    border:2px solid #b8ff5744;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform:scale(1); opacity:1; }
+    50% { transform:scale(1.08); opacity:0.5; }
+  }
+  .icon-inner {
+    position:absolute;
+    inset:12px;
+    border-radius:50%;
+    background:#b8ff5718;
+    border:1px solid #b8ff57;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .icon-check {
+    font-size:34px;
+    color:#b8ff57;
+    font-family:'Syne', sans-serif;
+    font-weight:900;
+    animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) 0.5s both;
+  }
+  @keyframes popIn {
+    from { transform:scale(0); opacity:0; }
+    to { transform:scale(1); opacity:1; }
+  }
+
+  /* Texto */
+  h1 {
+    font-family:'Syne', sans-serif;
+    font-size:28px;
+    font-weight:900;
+    color:#e8e8e8;
+    text-align:center;
+    margin-bottom:10px;
+    letter-spacing:-0.5px;
+  }
+  .subtitle {
+    font-size:15px;
+    color:#666666;
+    text-align:center;
+    line-height:1.65;
+    margin-bottom:32px;
+  }
+
+  /* Divider */
+  .divider { width:100%; height:1px; background:#1f1f1f; margin-bottom:24px; }
+
+  /* Features */
+  .features {
+    width:100%;
+    margin-bottom:32px;
+  }
+  .feature-row {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:12px 0;
+    border-bottom:1px solid #1a1a1a;
+  }
+  .feature-row:last-child { border-bottom:none; }
+  .feature-icon { font-size:20px; flex-shrink:0; }
+  .feature-text { font-size:14px; color:#888888; line-height:1.4; }
+
+  /* Botão */
+  .btn {
+    display:block;
+    width:100%;
+    background:#b8ff57;
+    color:#080808;
+    text-decoration:none;
+    text-align:center;
+    font-family:'Syne', sans-serif;
+    font-size:16px;
+    font-weight:800;
+    padding:18px;
+    border-radius:14px;
+    border:none;
+    cursor:pointer;
+    transition:opacity 0.2s, transform 0.15s;
+    margin-bottom:16px;
+  }
+  .btn:hover { opacity:0.9; transform:scale(0.99); }
+  .btn:active { transform:scale(0.97); }
+
+  /* Timer */
+  .timer {
+    font-size:12px;
+    color:#444444;
+    text-align:center;
+  }
+  .timer span { color:#b8ff57; }
+
+  /* Footer card */
+  .card-footer {
+    background:#0d0d0d;
+    border-top:1px solid #1a1a1a;
+    padding:16px 32px;
+    text-align:center;
+  }
+  .card-footer p {
+    font-size:12px;
+    color:#333333;
+    line-height:1.6;
+  }
+
+  /* Footer externo */
+  .footer {
+    margin-top:24px;
+    font-size:12px;
+    color:#333333;
+    text-align:center;
+    line-height:1.6;
+    opacity:0;
+    animation: fadeUp 0.5s ease 0.4s forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  /* Estado de erro */
+  .error-state { display:none; }
+  .error-state .icon-inner { background:#ff6bb518; border-color:#ff6bb5; }
+  .error-state .icon-check { color:#ff6bb5; }
+  .error-state h1 { color:#ff6bb5; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Logo -->
+  <div class="logo">LifeSimul</div>
+
+  <!-- Card -->
+  <div class="card" id="main-card">
+    <div class="card-top-bar"></div>
+    <div class="card-body">
+
+      <!-- Ícone -->
+      <div class="icon-wrap">
+        <div class="icon-ring"></div>
+        <div class="icon-inner">
+          <div class="icon-check" id="icon-symbol">✓</div>
+        </div>
+      </div>
+
+      <!-- Título -->
+      <h1 id="main-title">Conta confirmada!</h1>
+      <p class="subtitle" id="main-subtitle">
+        A tua conta foi ativada com sucesso.<br>
+        Já podes entrar e começar a simular as tuas decisões de vida.
+      </p>
+
+      <div class="divider"></div>
+
+      <!-- Features -->
+      <div class="features">
+        <div class="feature-row">
+          <span class="feature-icon">⚡</span>
+          <span class="feature-text">Simulações financeiras personalizadas com IA</span>
+        </div>
+        <div class="feature-row">
+          <span class="feature-icon">🌍</span>
+          <span class="feature-text">Dados reais de custo de vida em +200 cidades</span>
+        </div>
+        <div class="feature-row">
+          <span class="feature-icon">📊</span>
+          <span class="feature-text">Score de Vida — o teu indicador de bem-estar financeiro</span>
+        </div>
+        <div class="feature-row">
+          <span class="feature-icon">🔒</span>
+          <span class="feature-text">Sem ligação a contas bancárias — total privacidade</span>
+        </div>
+      </div>
+
+      <!-- Botão -->
+      <button class="btn" onclick="openApp()">
+        Abrir o LifeSimul →
+      </button>
+
+      <!-- Timer -->
+      <p class="timer" id="timer-text">
+        A abrir automaticamente em <span id="countdown">5</span>s...
+      </p>
+
+    </div>
+
+    <div class="card-footer">
+      <p>🔒 Os teus dados estão encriptados e nunca são partilhados com terceiros.</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <p class="footer">
+    LifeSimul · Simula a tua vida antes de decidires.<br>
+    Simulações orientativas — não substituem aconselhamento financeiro profissional.
+  </p>
+
+</div>
+
+<script>
+  // Detecta se há erro no URL
+  const hash = window.location.hash;
+  const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(hash.replace('#', ''));
+
+  const isError = params.get('error') || hashParams.get('error_code');
+  const errorDesc = params.get('error_description') || hashParams.get('error_description') || 'Link inválido ou expirado.';
+
+  if (isError) {
+    document.getElementById('icon-symbol').textContent = '✕';
+    document.getElementById('main-title').textContent = 'Link inválido';
+    document.getElementById('main-subtitle').textContent =
+      decodeURIComponent(errorDesc).replace(/\+/g, ' ') +
+      '\nPede um novo email de confirmação na app.';
+    document.getElementById('timer-text').style.display = 'none';
+    document.querySelector('.card-top-bar').style.background = '#ff6bb5';
+    document.querySelector('.icon-inner').style.background = '#ff6bb518';
+    document.querySelector('.icon-inner').style.borderColor = '#ff6bb5';
+    document.querySelector('.icon-check').style.color = '#ff6bb5';
+    document.querySelector('.icon-ring').style.borderColor = '#ff6bb544';
+  } else {
+    // Countdown e redirect automático
+    let seconds = 5;
+    const countdown = document.getElementById('countdown');
+    const interval = setInterval(() => {
+      seconds--;
+      countdown.textContent = seconds;
+      if (seconds <= 0) {
+        clearInterval(interval);
+        openApp();
+      }
+    }, 1000);
+  }
+
+  function openApp() {
+    // Tenta abrir a app nativa primeiro
+    window.location.href = 'lifesimul://confirmed';
+    // Fallback: redireciona para a web app após 1.5s se a app não abrir
+    setTimeout(() => {
+      // Substitui pelo teu URL real quando tiveres domínio
+      document.getElementById('timer-text').textContent = 'Abre a app LifeSimul no teu telemóvel para continuar.';
+    }, 1500);
+  }
+</script>
+
+</body>
+</html>
